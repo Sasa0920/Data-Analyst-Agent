@@ -223,3 +223,6 @@ __marimo__/
 node_modules/
 db/pagila/*.sql
 !db/pagila/.gitkeep
+
+evaluation/cache/
+evaluation/results/

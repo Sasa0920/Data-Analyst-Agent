@@ -1,0 +1,82 @@
+[tables.actor]
+description = "Movie actors and actresses."
+
+[tables.address]
+description = "Street addresses for customers, staff, and stores."
+
+[tables.category]
+description = "Film genre categories such as Action, Comedy, Horror."
+
+[tables.city]
+description = "Cities linked to countries."
+
+[tables.country]
+description = "Countries referenced by cities."
+
+[tables.customer]
+description = "Registered DVD rental customers."
+[tables.customer.columns]
+active = "Integer flag: 1 = active customer, 0 = inactive customer."
+activebool = "Boolean active status (true/false)."
+
+[tables.film]
+description = "Master catalog of films available to rent."
+[tables.film.columns]
+rental_duration = "Default rental period in days."
+rental_rate = "Fee charged to rent the film for the default period."
+length = "Film runtime in minutes."
+replacement_cost = "Charge if the DVD copy is lost or damaged."
+rating = "MPAA rating (G, PG, PG-13, R, NC-17)."
+
+[tables.film_actor]
+description = "Many-to-many join table linking films to actors."
+
+[tables.film_category]
+description = "Many-to-many join table linking films to categories."
+
+[tables.inventory]
+description = "Physical DVD copies held at each store; bridges film and rental."
+
+[tables.language]
+description = "Spoken languages for films."
+
+[tables.payment]
+description = "Customer payment transactions for rentals."
+[tables.payment.columns]
+amount = "Payment amount in USD."
+payment_date = "Timestamp when the payment was recorded."
+
+[tables.rental]
+description = "Individual DVD rental events; bridges inventory and customer."
+[tables.rental.columns]
+rental_date = "Timestamp when the DVD was checked out."
+return_date = "Timestamp when the DVD was returned; NULL means not yet returned."
+
+[tables.staff]
+description = "Store employees and managers."
+
+[tables.store]
+description = "Physical rental store locations and their manager."
+[tables.store.columns]
+manager_staff_id = "Foreign key to staff.staff_id for the store manager."
+
+[tables.customer_list]
+description = "View combining customer, address, city, and country."
+
+[tables.film_list]
+description = "View combining film, category, and actors."
+
+[tables.actor_info]
+description = "View listing actors and the films they appeared in."
+
+[tables.nicer_but_slower_film_list]
+description = "View of films with formatted actor names and category."
+
+[tables.sales_by_film_category]
+description = "View summarizing total payment sales per film category."
+
+[tables.sales_by_store]
+description = "View summarizing total payment sales per store."
+
+[tables.staff_list]
+description = "View combining staff, address, city, and country."

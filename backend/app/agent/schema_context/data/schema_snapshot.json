@@ -1,0 +1,1140 @@
+{
+  "tables": [
+    {
+      "name": "actor",
+      "table_type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "actor_id",
+          "data_type": "integer",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "first_name",
+          "data_type": "text",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "last_name",
+          "data_type": "text",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "last_update",
+          "data_type": "timestamp with time zone",
+          "is_nullable": false,
+          "sample_values": []
+        }
+      ],
+      "primary_keys": [
+        "actor_id"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "name": "actor_info",
+      "table_type": "VIEW",
+      "columns": [
+        {
+          "name": "actor_id",
+          "data_type": "integer",
+          "is_nullable": true,
+          "sample_values": []
+        },
+        {
+          "name": "first_name",
+          "data_type": "text",
+          "is_nullable": true,
+          "sample_values": []
+        },
+        {
+          "name": "last_name",
+          "data_type": "text",
+          "is_nullable": true,
+          "sample_values": []
+        },
+        {
+          "name": "film_info",
+          "data_type": "jsonb",
+          "is_nullable": true,
+          "sample_values": []
+        }
+      ],
+      "primary_keys": [],
+      "foreign_keys": []
+    },
+    {
+      "name": "address",
+      "table_type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "address_id",
+          "data_type": "integer",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "address",
+          "data_type": "text",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "address2",
+          "data_type": "text",
+          "is_nullable": true,
+          "sample_values": [
+            ""
+          ]
+        },
+        {
+          "name": "district",
+          "data_type": "text",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "city_id",
+          "data_type": "integer",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "postal_code",
+          "data_type": "text",
+          "is_nullable": true,
+          "sample_values": []
+        },
+        {
+          "name": "phone",
+          "data_type": "text",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "last_update",
+          "data_type": "timestamp with time zone",
+          "is_nullable": false,
+          "sample_values": []
+        }
+      ],
+      "primary_keys": [
+        "address_id"
+      ],
+      "foreign_keys": [
+        {
+          "column": "city_id",
+          "references_table": "city",
+          "references_column": "city_id"
+        }
+      ]
+    },
+    {
+      "name": "category",
+      "table_type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "category_id",
+          "data_type": "integer",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "name",
+          "data_type": "text",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "last_update",
+          "data_type": "timestamp with time zone",
+          "is_nullable": false,
+          "sample_values": []
+        }
+      ],
+      "primary_keys": [
+        "category_id"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "name": "city",
+      "table_type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "city_id",
+          "data_type": "integer",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "city",
+          "data_type": "text",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "country_id",
+          "data_type": "integer",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "last_update",
+          "data_type": "timestamp with time zone",
+          "is_nullable": false,
+          "sample_values": []
+        }
+      ],
+      "primary_keys": [
+        "city_id"
+      ],
+      "foreign_keys": [
+        {
+          "column": "country_id",
+          "references_table": "country",
+          "references_column": "country_id"
+        }
+      ]
+    },
+    {
+      "name": "country",
+      "table_type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "country_id",
+          "data_type": "integer",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "country",
+          "data_type": "text",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "last_update",
+          "data_type": "timestamp with time zone",
+          "is_nullable": false,
+          "sample_values": []
+        }
+      ],
+      "primary_keys": [
+        "country_id"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "name": "customer",
+      "table_type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "customer_id",
+          "data_type": "integer",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "store_id",
+          "data_type": "integer",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "first_name",
+          "data_type": "text",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "last_name",
+          "data_type": "text",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "email",
+          "data_type": "text",
+          "is_nullable": true,
+          "sample_values": []
+        },
+        {
+          "name": "address_id",
+          "data_type": "integer",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "activebool",
+          "data_type": "boolean",
+          "is_nullable": false,
+          "sample_values": [
+            "False",
+            "True"
+          ]
+        },
+        {
+          "name": "create_date",
+          "data_type": "date",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "last_update",
+          "data_type": "timestamp with time zone",
+          "is_nullable": true,
+          "sample_values": []
+        },
+        {
+          "name": "active",
+          "data_type": "integer",
+          "is_nullable": true,
+          "sample_values": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "name": "uuid",
+          "data_type": "uuid",
+          "is_nullable": false,
+          "sample_values": []
+        }
+      ],
+      "primary_keys": [
+        "customer_id"
+      ],
+      "foreign_keys": [
+        {
+          "column": "store_id",
+          "references_table": "store",
+          "references_column": "store_id"
+        },
+        {
+          "column": "address_id",
+          "references_table": "address",
+          "references_column": "address_id"
+        }
+      ]
+    },
+    {
+      "name": "customer_list",
+      "table_type": "VIEW",
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "integer",
+          "is_nullable": true,
+          "sample_values": []
+        },
+        {
+          "name": "name",
+          "data_type": "text",
+          "is_nullable": true,
+          "sample_values": []
+        },
+        {
+          "name": "address",
+          "data_type": "text",
+          "is_nullable": true,
+          "sample_values": []
+        },
+        {
+          "name": "zip code",
+          "data_type": "text",
+          "is_nullable": true,
+          "sample_values": []
+        },
+        {
+          "name": "phone",
+          "data_type": "text",
+          "is_nullable": true,
+          "sample_values": []
+        },
+        {
+          "name": "city",
+          "data_type": "text",
+          "is_nullable": true,
+          "sample_values": []
+        },
+        {
+          "name": "country",
+          "data_type": "text",
+          "is_nullable": true,
+          "sample_values": []
+        },
+        {
+          "name": "notes",
+          "data_type": "text",
+          "is_nullable": true,
+          "sample_values": []
+        },
+        {
+          "name": "sid",
+          "data_type": "integer",
+          "is_nullable": true,
+          "sample_values": []
+        }
+      ],
+      "primary_keys": [],
+      "foreign_keys": []
+    },
+    {
+      "name": "film",
+      "table_type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "film_id",
+          "data_type": "integer",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "title",
+          "data_type": "text",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "description",
+          "data_type": "text",
+          "is_nullable": true,
+          "sample_values": []
+        },
+        {
+          "name": "release_year",
+          "data_type": "integer",
+          "is_nullable": true,
+          "sample_values": []
+        },
+        {
+          "name": "language_id",
+          "data_type": "integer",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "original_language_id",
+          "data_type": "integer",
+          "is_nullable": true,
+          "sample_values": []
+        },
+        {
+          "name": "rental_duration",
+          "data_type": "smallint",
+          "is_nullable": false,
+          "sample_values": [
+            "3",
+            "4",
+            "5",
+            "6",
+            "7"
+          ]
+        },
+        {
+          "name": "rental_rate",
+          "data_type": "numeric",
+          "is_nullable": false,
+          "sample_values": [
+            "0.99",
+            "2.99",
+            "4.99"
+          ]
+        },
+        {
+          "name": "length",
+          "data_type": "smallint",
+          "is_nullable": true,
+          "sample_values": []
+        },
+        {
+          "name": "replacement_cost",
+          "data_type": "numeric",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "rating",
+          "data_type": "USER-DEFINED",
+          "is_nullable": true,
+          "sample_values": []
+        },
+        {
+          "name": "last_update",
+          "data_type": "timestamp with time zone",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "special_features",
+          "data_type": "ARRAY",
+          "is_nullable": true,
+          "sample_values": []
+        },
+        {
+          "name": "fulltext",
+          "data_type": "tsvector",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "length_hours",
+          "data_type": "numeric",
+          "is_nullable": true,
+          "sample_values": []
+        }
+      ],
+      "primary_keys": [
+        "film_id"
+      ],
+      "foreign_keys": [
+        {
+          "column": "language_id",
+          "references_table": "language",
+          "references_column": "language_id"
+        },
+        {
+          "column": "original_language_id",
+          "references_table": "language",
+          "references_column": "language_id"
+        }
+      ]
+    },
+    {
+      "name": "film_actor",
+      "table_type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "actor_id",
+          "data_type": "integer",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "film_id",
+          "data_type": "integer",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "last_update",
+          "data_type": "timestamp with time zone",
+          "is_nullable": false,
+          "sample_values": []
+        }
+      ],
+      "primary_keys": [
+        "actor_id",
+        "film_id"
+      ],
+      "foreign_keys": [
+        {
+          "column": "actor_id",
+          "references_table": "actor",
+          "references_column": "actor_id"
+        },
+        {
+          "column": "film_id",
+          "references_table": "film",
+          "references_column": "film_id"
+        }
+      ]
+    },
+    {
+      "name": "film_category",
+      "table_type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "film_id",
+          "data_type": "integer",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "category_id",
+          "data_type": "integer",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "last_update",
+          "data_type": "timestamp with time zone",
+          "is_nullable": false,
+          "sample_values": []
+        }
+      ],
+      "primary_keys": [
+        "category_id",
+        "film_id"
+      ],
+      "foreign_keys": [
+        {
+          "column": "film_id",
+          "references_table": "film",
+          "references_column": "film_id"
+        },
+        {
+          "column": "category_id",
+          "references_table": "category",
+          "references_column": "category_id"
+        }
+      ]
+    },
+    {
+      "name": "film_list",
+      "table_type": "VIEW",
+      "columns": [
+        {
+          "name": "fid",
+          "data_type": "integer",
+          "is_nullable": true,
+          "sample_values": []
+        },
+        {
+          "name": "title",
+          "data_type": "text",
+          "is_nullable": true,
+          "sample_values": []
+        },
+        {
+          "name": "description",
+          "data_type": "text",
+          "is_nullable": true,
+          "sample_values": []
+        },
+        {
+          "name": "category",
+          "data_type": "text",
+          "is_nullable": true,
+          "sample_values": []
+        },
+        {
+          "name": "price",
+          "data_type": "numeric",
+          "is_nullable": true,
+          "sample_values": []
+        },
+        {
+          "name": "length",
+          "data_type": "smallint",
+          "is_nullable": true,
+          "sample_values": []
+        },
+        {
+          "name": "rating",
+          "data_type": "USER-DEFINED",
+          "is_nullable": true,
+          "sample_values": []
+        },
+        {
+          "name": "actors",
+          "data_type": "text",
+          "is_nullable": true,
+          "sample_values": []
+        }
+      ],
+      "primary_keys": [],
+      "foreign_keys": []
+    },
+    {
+      "name": "inventory",
+      "table_type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "inventory_id",
+          "data_type": "integer",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "film_id",
+          "data_type": "integer",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "store_id",
+          "data_type": "integer",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "last_update",
+          "data_type": "timestamp with time zone",
+          "is_nullable": false,
+          "sample_values": []
+        }
+      ],
+      "primary_keys": [
+        "inventory_id"
+      ],
+      "foreign_keys": [
+        {
+          "column": "film_id",
+          "references_table": "film",
+          "references_column": "film_id"
+        },
+        {
+          "column": "store_id",
+          "references_table": "store",
+          "references_column": "store_id"
+        }
+      ]
+    },
+    {
+      "name": "language",
+      "table_type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "language_id",
+          "data_type": "integer",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "name",
+          "data_type": "text",
+          "is_nullable": false,
+          "sample_values": [
+            "English",
+            "French",
+            "German",
+            "Italian",
+            "Japanese",
+            "Mandarin"
+          ]
+        },
+        {
+          "name": "last_update",
+          "data_type": "timestamp with time zone",
+          "is_nullable": false,
+          "sample_values": []
+        }
+      ],
+      "primary_keys": [
+        "language_id"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "name": "nicer_but_slower_film_list",
+      "table_type": "VIEW",
+      "columns": [
+        {
+          "name": "fid",
+          "data_type": "integer",
+          "is_nullable": true,
+          "sample_values": []
+        },
+        {
+          "name": "title",
+          "data_type": "text",
+          "is_nullable": true,
+          "sample_values": []
+        },
+        {
+          "name": "description",
+          "data_type": "text",
+          "is_nullable": true,
+          "sample_values": []
+        },
+        {
+          "name": "category",
+          "data_type": "text",
+          "is_nullable": true,
+          "sample_values": []
+        },
+        {
+          "name": "price",
+          "data_type": "numeric",
+          "is_nullable": true,
+          "sample_values": []
+        },
+        {
+          "name": "length",
+          "data_type": "smallint",
+          "is_nullable": true,
+          "sample_values": []
+        },
+        {
+          "name": "rating",
+          "data_type": "USER-DEFINED",
+          "is_nullable": true,
+          "sample_values": []
+        },
+        {
+          "name": "actors",
+          "data_type": "text",
+          "is_nullable": true,
+          "sample_values": []
+        }
+      ],
+      "primary_keys": [],
+      "foreign_keys": []
+    },
+    {
+      "name": "payment",
+      "table_type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "payment_id",
+          "data_type": "integer",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "customer_id",
+          "data_type": "integer",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "staff_id",
+          "data_type": "integer",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "rental_id",
+          "data_type": "integer",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "amount",
+          "data_type": "numeric",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "payment_date",
+          "data_type": "timestamp with time zone",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "uuid",
+          "data_type": "uuid",
+          "is_nullable": false,
+          "sample_values": []
+        }
+      ],
+      "primary_keys": [
+        "payment_date",
+        "payment_id"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "name": "rental",
+      "table_type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "rental_id",
+          "data_type": "integer",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "rental_date",
+          "data_type": "timestamp with time zone",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "inventory_id",
+          "data_type": "integer",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "customer_id",
+          "data_type": "integer",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "return_date",
+          "data_type": "timestamp with time zone",
+          "is_nullable": true,
+          "sample_values": []
+        },
+        {
+          "name": "staff_id",
+          "data_type": "integer",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "last_update",
+          "data_type": "timestamp with time zone",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "uuid",
+          "data_type": "uuid",
+          "is_nullable": false,
+          "sample_values": []
+        }
+      ],
+      "primary_keys": [
+        "rental_id"
+      ],
+      "foreign_keys": [
+        {
+          "column": "inventory_id",
+          "references_table": "inventory",
+          "references_column": "inventory_id"
+        },
+        {
+          "column": "customer_id",
+          "references_table": "customer",
+          "references_column": "customer_id"
+        },
+        {
+          "column": "staff_id",
+          "references_table": "staff",
+          "references_column": "staff_id"
+        }
+      ]
+    },
+    {
+      "name": "sales_by_film_category",
+      "table_type": "VIEW",
+      "columns": [
+        {
+          "name": "category",
+          "data_type": "text",
+          "is_nullable": true,
+          "sample_values": []
+        },
+        {
+          "name": "total_sales",
+          "data_type": "numeric",
+          "is_nullable": true,
+          "sample_values": []
+        }
+      ],
+      "primary_keys": [],
+      "foreign_keys": []
+    },
+    {
+      "name": "sales_by_store",
+      "table_type": "VIEW",
+      "columns": [
+        {
+          "name": "store",
+          "data_type": "text",
+          "is_nullable": true,
+          "sample_values": []
+        },
+        {
+          "name": "manager",
+          "data_type": "text",
+          "is_nullable": true,
+          "sample_values": []
+        },
+        {
+          "name": "total_sales",
+          "data_type": "numeric",
+          "is_nullable": true,
+          "sample_values": []
+        }
+      ],
+      "primary_keys": [],
+      "foreign_keys": []
+    },
+    {
+      "name": "staff",
+      "table_type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "staff_id",
+          "data_type": "integer",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "first_name",
+          "data_type": "text",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "last_name",
+          "data_type": "text",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "address_id",
+          "data_type": "integer",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "email",
+          "data_type": "text",
+          "is_nullable": true,
+          "sample_values": []
+        },
+        {
+          "name": "store_id",
+          "data_type": "integer",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "active",
+          "data_type": "boolean",
+          "is_nullable": false,
+          "sample_values": [
+            "True"
+          ]
+        },
+        {
+          "name": "username",
+          "data_type": "text",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "password",
+          "data_type": "text",
+          "is_nullable": true,
+          "sample_values": [
+            "8cb2237d0679ca88db6464eac60da96345513964"
+          ]
+        },
+        {
+          "name": "last_update",
+          "data_type": "timestamp with time zone",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "picture",
+          "data_type": "bytea",
+          "is_nullable": true,
+          "sample_values": []
+        }
+      ],
+      "primary_keys": [
+        "staff_id"
+      ],
+      "foreign_keys": [
+        {
+          "column": "address_id",
+          "references_table": "address",
+          "references_column": "address_id"
+        },
+        {
+          "column": "store_id",
+          "references_table": "store",
+          "references_column": "store_id"
+        }
+      ]
+    },
+    {
+      "name": "staff_list",
+      "table_type": "VIEW",
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "integer",
+          "is_nullable": true,
+          "sample_values": []
+        },
+        {
+          "name": "name",
+          "data_type": "text",
+          "is_nullable": true,
+          "sample_values": []
+        },
+        {
+          "name": "address",
+          "data_type": "text",
+          "is_nullable": true,
+          "sample_values": []
+        },
+        {
+          "name": "zip code",
+          "data_type": "text",
+          "is_nullable": true,
+          "sample_values": []
+        },
+        {
+          "name": "phone",
+          "data_type": "text",
+          "is_nullable": true,
+          "sample_values": []
+        },
+        {
+          "name": "city",
+          "data_type": "text",
+          "is_nullable": true,
+          "sample_values": []
+        },
+        {
+          "name": "country",
+          "data_type": "text",
+          "is_nullable": true,
+          "sample_values": []
+        },
+        {
+          "name": "sid",
+          "data_type": "integer",
+          "is_nullable": true,
+          "sample_values": []
+        }
+      ],
+      "primary_keys": [],
+      "foreign_keys": []
+    },
+    {
+      "name": "store",
+      "table_type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "store_id",
+          "data_type": "integer",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "manager_staff_id",
+          "data_type": "integer",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "address_id",
+          "data_type": "integer",
+          "is_nullable": false,
+          "sample_values": []
+        },
+        {
+          "name": "last_update",
+          "data_type": "timestamp with time zone",
+          "is_nullable": false,
+          "sample_values": []
+        }
+      ],
+      "primary_keys": [
+        "store_id"
+      ],
+      "foreign_keys": [
+        {
+          "column": "address_id",
+          "references_table": "address",
+          "references_column": "address_id"
+        }
+      ]
+    }
+  ]
+}
