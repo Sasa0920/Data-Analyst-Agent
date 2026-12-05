@@ -1,6 +1,8 @@
 """Compiled linear LangGraph workflow for the data analyst agent."""
 
 import argparse
+import time
+import uuid
 
 from langgraph.graph import END, START, StateGraph
 
@@ -12,6 +14,12 @@ from backend.app.agent.nodes import (
     schema_lookup,
 )
 from backend.app.agent.state import AgentState
+from backend.app.agent.tracing import (
+    RunTrace,
+    TraceStep,
+    export_to_langfuse,
+    save_trace,
+)
 
 
 def build_graph():
@@ -35,9 +43,35 @@ def build_graph():
 
 
 def run_agent(question: str) -> AgentState:
-    """Run the compiled agent on a single plain-English question."""
+    """Run the compiled agent, save its RunTrace, and optionally export to Langfuse."""
+    run_id = uuid.uuid4().hex[:12]
+    t0 = time.perf_counter()
     graph = build_graph()
-    return graph.invoke({"question": question})
+    result: AgentState = graph.invoke(
+        {
+            "run_id": run_id,
+            "question": question,
+            "trace_steps": [],
+            "total_tokens": 0,
+            "total_cost_usd": 0.0,
+        }
+    )
+    total_ms = round((time.perf_counter() - t0) * 1000, 2)
+
+    trace = RunTrace(
+        run_id=run_id,
+        question=question,
+        total_latency_ms=total_ms,
+        total_tokens=result.get("total_tokens", 0),
+        total_cost_usd=result.get("total_cost_usd", 0.0),
+        sql=result.get("sql", ""),
+        row_count=result.get("row_count", 0),
+        error=result.get("error"),
+        steps=[TraceStep.model_validate(s) for s in result.get("trace_steps", [])],
+    )
+    save_trace(trace)
+    export_to_langfuse(trace)
+    return result
 
 
 if __name__ == "__main__":
@@ -46,7 +80,12 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     result = run_agent(args.question)
-    print(f"\nTables: {result.get('selected_tables')}")
+    print(f"\nRun ID: {result.get('run_id')}")
+    print(f"Tables: {result.get('selected_tables')}")
     print(f"SQL:    {result.get('sql')}")
     print(f"Rows:   {result.get('row_count', 0)}")
+    print(
+        f"Tokens: {result.get('total_tokens', 0):,} | "
+        f"Cost: ${result.get('total_cost_usd', 0.0):.5f}"
+    )
     print(f"\nAnswer:\n{result.get('final_answer')}\n")

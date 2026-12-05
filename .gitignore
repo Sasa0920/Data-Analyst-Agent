@@ -226,3 +226,4 @@ db/pagila/*.sql
 
 evaluation/cache/
 evaluation/results/
+logs/

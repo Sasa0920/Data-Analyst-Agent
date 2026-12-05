@@ -38,6 +38,13 @@ class AppSettings(BaseSettings):
         / "schema_aware_single_shot.txt"
     )
 
+    # Tracing & Cost Budget (Feature 06)
+    max_cost_usd: float = 0.05
+    traces_dir: Path = Path(__file__).resolve().parents[3] / "logs" / "traces"
+    langfuse_public_key: str = ""
+    langfuse_secret_key: str = ""
+    langfuse_host: str = "https://cloud.langfuse.com"
+
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 

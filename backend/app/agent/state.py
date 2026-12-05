@@ -4,8 +4,9 @@ from typing import Any, TypedDict
 
 
 class AgentState(TypedDict, total=False):
-    """State passed between nodes in the linear agent graph."""
+    """State passed between nodes in the agent graph."""
 
+    run_id: str
     question: str
     selected_tables: list[str]
     schema_text: str
@@ -17,3 +18,6 @@ class AgentState(TypedDict, total=False):
     truncated: bool
     error: str | None
     final_answer: str
+    trace_steps: list[dict[str, Any]]
+    total_tokens: int
+    total_cost_usd: float

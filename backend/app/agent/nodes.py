@@ -1,5 +1,6 @@
-"""Node functions for the linear LangGraph data analyst agent."""
+"""Node functions for the LangGraph data analyst agent with step tracing."""
 
+import time
 from pathlib import Path
 from typing import Any
 
@@ -8,6 +9,8 @@ from backend.app.agent.schema_context.render import render_schema
 from backend.app.agent.schema_context.select import select_tables
 from backend.app.agent.schema_context.snapshot import load_snapshot
 from backend.app.agent.state import AgentState
+from backend.app.agent.tracing import TraceStep
+from backend.app.core.config import app_settings
 from evaluation.baseline import extract_sql
 from evaluation.llm import LLMClient
 from mcp_servers.database.config import db_mcp_settings
@@ -17,8 +20,21 @@ from mcp_servers.database.validator import validate_sql
 _PROMPTS_DIR = Path(__file__).resolve().parents[3] / "prompts"
 
 
+def _append_step(
+    state: AgentState,
+    step: TraceStep,
+) -> tuple[list[dict[str, Any]], int, float]:
+    """Append a TraceStep and update cumulative tokens and cost."""
+    steps = list(state.get("trace_steps", []))
+    steps.append(step.model_dump())
+    tokens = state.get("total_tokens", 0) + step.tokens
+    cost = round(state.get("total_cost_usd", 0.0) + step.cost_usd, 6)
+    return steps, tokens, cost
+
+
 def schema_lookup(state: AgentState) -> dict[str, Any]:
     """Select relevant tables via S2 and render enriched schema text."""
+    t0 = time.perf_counter()
     snapshot = load_snapshot()
     notes = load_notes()
     selected = select_tables(state["question"], snapshot, notes=notes)
@@ -28,11 +44,30 @@ def schema_lookup(state: AgentState) -> dict[str, Any]:
         mode="enriched",
         selected_tables=selected,
     )
-    return {"selected_tables": selected, "schema_text": schema_text}
+    ms = round((time.perf_counter() - t0) * 1000, 2)
+    steps, tokens, cost = _append_step(
+        state,
+        TraceStep(
+            step="schema_lookup",
+            latency_ms=ms,
+            metadata={"table_count": len(selected)},
+        ),
+    )
+    return {
+        "selected_tables": selected,
+        "schema_text": schema_text,
+        "trace_steps": steps,
+        "total_tokens": tokens,
+        "total_cost_usd": cost,
+    }
 
 
 def generate_sql(state: AgentState) -> dict[str, Any]:
     """Generate a PostgreSQL SELECT query from the question and schema."""
+    if state.get("total_cost_usd", 0.0) >= app_settings.max_cost_usd:
+        return {"sql": "", "error": "Cost budget exceeded before SQL generation."}
+
+    t0 = time.perf_counter()
     template = (_PROMPTS_DIR / "agent_sql_gen.txt").read_text(encoding="utf-8")
     prompt = (
         template.replace("{schema}", state.get("schema_text", ""))
@@ -40,22 +75,70 @@ def generate_sql(state: AgentState) -> dict[str, Any]:
     )
     llm_res = LLMClient().complete(prompt)
     sql = extract_sql(llm_res["text"]) or ""
-    return {"sql": sql}
+    ms = round((time.perf_counter() - t0) * 1000, 2)
+
+    steps, tokens, cost = _append_step(
+        state,
+        TraceStep(
+            step="generate_sql",
+            latency_ms=ms,
+            tokens=llm_res["total_tokens"],
+            cost_usd=llm_res["cost_usd"],
+            ok=bool(sql),
+            metadata={"from_cache": llm_res["from_cache"]},
+        ),
+    )
+    return {
+        "sql": sql,
+        "trace_steps": steps,
+        "total_tokens": tokens,
+        "total_cost_usd": cost,
+    }
 
 
 def safety_check(state: AgentState) -> dict[str, Any]:
     """Validate SQL in the agent before calling the Database MCP server."""
+    t0 = time.perf_counter()
     sql = state.get("sql", "").strip()
     if not sql:
-        return {"is_safe": False, "error": "No SQL query was generated."}
-
-    validation = validate_sql(sql, allowed_schema=db_mcp_settings.allowed_schema)
-    if not validation.is_valid:
+        err = state.get("error") or "No SQL query was generated."
+        ms = round((time.perf_counter() - t0) * 1000, 2)
+        steps, tokens, cost = _append_step(
+            state, TraceStep(step="safety_check", latency_ms=ms, ok=False)
+        )
         return {
             "is_safe": False,
-            "error": validation.error_message or "SQL failed agent safety check.",
+            "error": err,
+            "trace_steps": steps,
+            "total_tokens": tokens,
+            "total_cost_usd": cost,
         }
-    return {"is_safe": True, "error": None}
+
+    validation = validate_sql(sql, allowed_schema=db_mcp_settings.allowed_schema)
+    ms = round((time.perf_counter() - t0) * 1000, 2)
+    if not validation.is_valid:
+        err = validation.error_message or "SQL failed agent safety check."
+        steps, tokens, cost = _append_step(
+            state, TraceStep(step="safety_check", latency_ms=ms, ok=False)
+        )
+        return {
+            "is_safe": False,
+            "error": err,
+            "trace_steps": steps,
+            "total_tokens": tokens,
+            "total_cost_usd": cost,
+        }
+
+    steps, tokens, cost = _append_step(
+        state, TraceStep(step="safety_check", latency_ms=ms, ok=True)
+    )
+    return {
+        "is_safe": True,
+        "error": None,
+        "trace_steps": steps,
+        "total_tokens": tokens,
+        "total_cost_usd": cost,
+    }
 
 
 def execute_sql(state: AgentState) -> dict[str, Any]:
@@ -63,31 +146,64 @@ def execute_sql(state: AgentState) -> dict[str, Any]:
     if not state.get("is_safe", False):
         return {}
 
+    t0 = time.perf_counter()
     result = run_query(state["sql"])
+    ms = round((time.perf_counter() - t0) * 1000, 2)
+
     if not result.get("ok"):
+        steps, tokens, cost = _append_step(
+            state, TraceStep(step="execute_sql", latency_ms=ms, ok=False)
+        )
         return {
             "columns": [],
             "rows": [],
             "row_count": 0,
             "truncated": False,
             "error": result.get("message", "Database execution failed."),
+            "trace_steps": steps,
+            "total_tokens": tokens,
+            "total_cost_usd": cost,
         }
 
+    row_count = result.get("row_count", 0)
+    steps, tokens, cost = _append_step(
+        state,
+        TraceStep(
+            step="execute_sql",
+            latency_ms=ms,
+            ok=True,
+            metadata={"row_count": row_count},
+        ),
+    )
     return {
         "columns": result.get("columns", []),
         "rows": result.get("rows", []),
-        "row_count": result.get("row_count", 0),
+        "row_count": row_count,
         "truncated": result.get("truncated", False),
         "error": None,
+        "trace_steps": steps,
+        "total_tokens": tokens,
+        "total_cost_usd": cost,
     }
 
 
 def narrate_answer(state: AgentState) -> dict[str, Any]:
     """Turn query results (or an error) into a clear plain-English answer."""
+    t0 = time.perf_counter()
     if state.get("error"):
+        ms = round((time.perf_counter() - t0) * 1000, 2)
+        steps, tokens, cost = _append_step(
+            state, TraceStep(step="narrate_answer", latency_ms=ms, ok=False)
+        )
         return {
-            "final_answer": f"I could not complete that query safely: {state['error']}"
+            "final_answer": f"I could not complete that query safely: {state['error']}",
+            "trace_steps": steps,
+            "total_tokens": tokens,
+            "total_cost_usd": cost,
         }
+
+    if state.get("total_cost_usd", 0.0) >= app_settings.max_cost_usd:
+        return {"final_answer": "Query succeeded, but cost budget reached before narration."}
 
     template = (_PROMPTS_DIR / "agent_narrate.txt").read_text(encoding="utf-8")
     rows_preview = state.get("rows", [])[:20]
@@ -100,4 +216,21 @@ def narrate_answer(state: AgentState) -> dict[str, Any]:
         .replace("{rows}", str(rows_preview))
     )
     llm_res = LLMClient().complete(prompt)
-    return {"final_answer": llm_res["text"].strip()}
+    ms = round((time.perf_counter() - t0) * 1000, 2)
+
+    steps, tokens, cost = _append_step(
+        state,
+        TraceStep(
+            step="narrate_answer",
+            latency_ms=ms,
+            tokens=llm_res["total_tokens"],
+            cost_usd=llm_res["cost_usd"],
+            ok=True,
+        ),
+    )
+    return {
+        "final_answer": llm_res["text"].strip(),
+        "trace_steps": steps,
+        "total_tokens": tokens,
+        "total_cost_usd": cost,
+    }
