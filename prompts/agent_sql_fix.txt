@@ -1,0 +1,22 @@
+You are a PostgreSQL expert data analyst.
+
+Your previous SQL query failed. Fix it using the database schema and the exact error message below.
+
+RULES:
+- Return ONLY the corrected SQL query, with no explanation, no markdown, no code fences.
+- The query must be a single SELECT statement.
+- Use only tables and columns from the schema provided.
+
+DATABASE SCHEMA:
+{schema}
+
+QUESTION:
+{question}
+
+PREVIOUS SQL:
+{previous_sql}
+
+ERROR MESSAGE:
+{error}
+
+CORRECTED SQL:

@@ -21,3 +21,5 @@ class AgentState(TypedDict, total=False):
     trace_steps: list[dict[str, Any]]
     total_tokens: int
     total_cost_usd: float
+    attempt: int
+    error_history: list[str]

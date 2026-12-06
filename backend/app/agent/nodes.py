@@ -63,16 +63,34 @@ def schema_lookup(state: AgentState) -> dict[str, Any]:
 
 
 def generate_sql(state: AgentState) -> dict[str, Any]:
-    """Generate a PostgreSQL SELECT query from the question and schema."""
+    """Generate (or fix) a PostgreSQL SELECT query from the question and schema."""
+    attempt = state.get("attempt", 0) + 1
     if state.get("total_cost_usd", 0.0) >= app_settings.max_cost_usd:
-        return {"sql": "", "error": "Cost budget exceeded before SQL generation."}
+        return {
+            "attempt": attempt,
+            "sql": "",
+            "error": "Cost budget exceeded before SQL generation.",
+        }
 
     t0 = time.perf_counter()
-    template = (_PROMPTS_DIR / "agent_sql_gen.txt").read_text(encoding="utf-8")
-    prompt = (
-        template.replace("{schema}", state.get("schema_text", ""))
-        .replace("{question}", state["question"])
-    )
+    prev_error = state.get("error")
+    prev_sql = state.get("sql", "")
+
+    if prev_error and prev_sql:
+        template = (_PROMPTS_DIR / "agent_sql_fix.txt").read_text(encoding="utf-8")
+        prompt = (
+            template.replace("{schema}", state.get("schema_text", ""))
+            .replace("{question}", state["question"])
+            .replace("{previous_sql}", prev_sql)
+            .replace("{error}", prev_error)
+        )
+    else:
+        template = (_PROMPTS_DIR / "agent_sql_gen.txt").read_text(encoding="utf-8")
+        prompt = (
+            template.replace("{schema}", state.get("schema_text", ""))
+            .replace("{question}", state["question"])
+        )
+
     llm_res = LLMClient().complete(prompt)
     sql = extract_sql(llm_res["text"]) or ""
     ms = round((time.perf_counter() - t0) * 1000, 2)
@@ -85,10 +103,11 @@ def generate_sql(state: AgentState) -> dict[str, Any]:
             tokens=llm_res["total_tokens"],
             cost_usd=llm_res["cost_usd"],
             ok=bool(sql),
-            metadata={"from_cache": llm_res["from_cache"]},
+            metadata={"attempt": attempt, "from_cache": llm_res["from_cache"]},
         ),
     )
     return {
+        "attempt": attempt,
         "sql": sql,
         "trace_steps": steps,
         "total_tokens": tokens,

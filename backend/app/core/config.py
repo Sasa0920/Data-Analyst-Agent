@@ -40,6 +40,7 @@ class AppSettings(BaseSettings):
 
     # Tracing & Cost Budget (Feature 06)
     max_cost_usd: float = 0.05
+    max_sql_retries: int = 2 # Feature 07
     traces_dir: Path = Path(__file__).resolve().parents[3] / "logs" / "traces"
     langfuse_public_key: str = ""
     langfuse_secret_key: str = ""
