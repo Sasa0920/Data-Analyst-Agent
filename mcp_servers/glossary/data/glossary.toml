@@ -1,0 +1,34 @@
+[[terms]]
+term = "Total Revenue"
+definition = "Sum of payment.amount across all recorded payments in USD."
+sql_hint = "SUM(payment.amount)"
+
+[[terms]]
+term = "Active Customer"
+definition = "A customer whose integer active flag equals 1 (preferred over activebool)."
+sql_hint = "customer.active = 1"
+
+[[terms]]
+term = "Unreturned Rental"
+definition = "A DVD rental that has not been returned yet, indicated by a NULL return_date."
+sql_hint = "rental.return_date IS NULL"
+
+[[terms]]
+term = "Overdue Rental"
+definition = "A rental returned later than the film's allowed rental_duration in days, or unreturned past due."
+sql_hint = "rental.return_date > rental.rental_date + (film.rental_duration * INTERVAL '1 day')"
+
+[[terms]]
+term = "Average Film Length"
+definition = "Mean runtime of films in minutes using AVG(film.length)."
+sql_hint = "AVG(film.length)"
+
+[[terms]]
+term = "Store Manager"
+definition = "The staff member linked via store.manager_staff_id = staff.staff_id."
+sql_hint = "JOIN staff ON store.manager_staff_id = staff.staff_id"
+
+[[terms]]
+term = "Top Customers"
+definition = "Customers ranked in descending order by their total payment amount."
+sql_hint = "SUM(payment.amount) DESC"

@@ -23,3 +23,4 @@ class AgentState(TypedDict, total=False):
     total_cost_usd: float
     attempt: int
     error_history: list[str]
+    glossary_text: str

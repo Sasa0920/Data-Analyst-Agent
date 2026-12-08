@@ -8,6 +8,9 @@ RULES:
 - Use only tables and columns from the schema provided.
 - Do not use any DML or DDL (no INSERT, UPDATE, DELETE, DROP, CREATE, ALTER).
 
+BUSINESS DEFINITIONS:
+{glossary}
+
 DATABASE SCHEMA:
 {schema}
 

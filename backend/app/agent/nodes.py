@@ -16,6 +16,7 @@ from evaluation.llm import LLMClient
 from mcp_servers.database.config import db_mcp_settings
 from mcp_servers.database.server import run_query
 from mcp_servers.database.validator import validate_sql
+from mcp_servers.glossary.server import search_glossary
 
 _PROMPTS_DIR = Path(__file__).resolve().parents[3] / "prompts"
 
@@ -44,6 +45,7 @@ def schema_lookup(state: AgentState) -> dict[str, Any]:
         mode="enriched",
         selected_tables=selected,
     )
+    glossary_res = search_glossary(state["question"], top_k=3)
     ms = round((time.perf_counter() - t0) * 1000, 2)
     steps, tokens, cost = _append_step(
         state,
@@ -53,9 +55,15 @@ def schema_lookup(state: AgentState) -> dict[str, Any]:
             metadata={"table_count": len(selected)},
         ),
     )
+    glossary_lines = [
+        f"- {m['term']}: {m['definition']} (Hint: {m['sql_hint']})"
+        for m in glossary_res.get("matches", [])
+    ]
+    glossary_text = "\n".join(glossary_lines) if glossary_lines else "None."
     return {
         "selected_tables": selected,
         "schema_text": schema_text,
+        "glossary_text": glossary_text,
         "trace_steps": steps,
         "total_tokens": tokens,
         "total_cost_usd": cost,
@@ -87,7 +95,8 @@ def generate_sql(state: AgentState) -> dict[str, Any]:
     else:
         template = (_PROMPTS_DIR / "agent_sql_gen.txt").read_text(encoding="utf-8")
         prompt = (
-            template.replace("{schema}", state.get("schema_text", ""))
+            template.replace("{glossary}", state.get("glossary_text", "None."))
+            .replace("{schema}", state.get("schema_text", ""))
             .replace("{question}", state["question"])
         )
 
