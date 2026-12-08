@@ -24,3 +24,4 @@ class AgentState(TypedDict, total=False):
     attempt: int
     error_history: list[str]
     glossary_text: str
+    chart: dict[str, Any]

@@ -13,6 +13,7 @@ from backend.app.agent.tracing import TraceStep
 from backend.app.core.config import app_settings
 from evaluation.baseline import extract_sql
 from evaluation.llm import LLMClient
+from mcp_servers.charts.server import create_chart
 from mcp_servers.database.config import db_mcp_settings
 from mcp_servers.database.server import run_query
 from mcp_servers.database.validator import validate_sql
@@ -244,6 +245,11 @@ def narrate_answer(state: AgentState) -> dict[str, Any]:
         .replace("{rows}", str(rows_preview))
     )
     llm_res = LLMClient().complete(prompt)
+    chart_res = create_chart(
+        columns=state.get("columns", []),
+        rows=state.get("rows", []),
+        title=state["question"],
+    )
     ms = round((time.perf_counter() - t0) * 1000, 2)
 
     steps, tokens, cost = _append_step(
@@ -261,4 +267,5 @@ def narrate_answer(state: AgentState) -> dict[str, Any]:
         "trace_steps": steps,
         "total_tokens": tokens,
         "total_cost_usd": cost,
+        "chart": chart_res,
     }

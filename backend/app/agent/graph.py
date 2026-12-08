@@ -126,3 +126,4 @@ if __name__ == "__main__":
         f"Cost: ${result.get('total_cost_usd', 0.0):.5f}"
     )
     print(f"\nAnswer:\n{result.get('final_answer')}\n")
+    print(f"Chart:  {result.get('chart', {}).get('chart_type', 'none')}")
