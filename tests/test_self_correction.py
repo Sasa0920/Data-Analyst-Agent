@@ -9,7 +9,7 @@ from backend.app.agent.graph import (
 
 def test_route_after_safety_retries_then_stops() -> None:
     """Unsafe SQL retries while attempts remain, then stops at narrate_answer."""
-    assert route_after_safety({"is_safe": True}) == "execute_sql"
+    assert route_after_safety({"is_safe": True}) == "human_approval"
     assert (
         route_after_safety(
             {"is_safe": False, "error": "bad", "attempt": 1, "total_cost_usd": 0.0}

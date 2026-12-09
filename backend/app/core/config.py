@@ -45,6 +45,8 @@ class AppSettings(BaseSettings):
     langfuse_public_key: str = ""
     langfuse_secret_key: str = ""
     langfuse_host: str = "https://cloud.langfuse.com"
+    # Persistence (Feature 10)
+    app_db_url: str = ""
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 

@@ -1,8 +1,11 @@
 """Node functions for the LangGraph data analyst agent with step tracing."""
-
 import time
 from pathlib import Path
 from typing import Any
+
+import sqlglot
+from langgraph.types import interrupt
+from sqlglot import exp
 
 from backend.app.agent.schema_context.notes import load_notes
 from backend.app.agent.schema_context.render import render_schema
@@ -20,6 +23,7 @@ from mcp_servers.database.validator import validate_sql
 from mcp_servers.glossary.server import search_glossary
 
 _PROMPTS_DIR = Path(__file__).resolve().parents[3] / "prompts"
+_AGG_FUNCS = (exp.Count, exp.Sum, exp.Avg, exp.Min, exp.Max)
 
 
 def _append_step(
@@ -169,6 +173,35 @@ def safety_check(state: AgentState) -> dict[str, Any]:
         "total_cost_usd": cost,
     }
 
+def is_broad_query(sql: str) -> bool:
+    """Return True if SQL has no WHERE, no LIMIT, and no aggregate function."""
+    if not sql.strip():
+        return False
+    parsed = sqlglot.parse_one(sql, read="postgres")
+    has_where = parsed.find(exp.Where) is not None
+    has_limit = parsed.find(exp.Limit) is not None
+    has_agg = any(parsed.find(fn) is not None for fn in _AGG_FUNCS)
+    return not (has_where or has_limit or has_agg)
+
+
+def human_approval(state: AgentState) -> dict[str, Any]:
+    """Pause for human approval if the validated SQL is broad/unbounded."""
+    if not state.get("is_safe", False):
+        return {}
+
+    sql = state.get("sql", "")
+    if not is_broad_query(sql):
+        return {}
+
+    approved = interrupt(
+        {
+            "message": "This query has no WHERE or LIMIT clause and may scan many rows. Approve?",
+            "sql": sql,
+        }
+    )
+    if not approved:
+        return {"is_safe": False, "error": "Query cancelled by user."}
+    return {}
 
 def execute_sql(state: AgentState) -> dict[str, Any]:
     """Execute validated SQL through the Database MCP run_query tool."""
