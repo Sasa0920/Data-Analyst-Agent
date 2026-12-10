@@ -46,6 +46,10 @@ def route_after_execution(state: AgentState) -> str:
         return "generate_sql"
     return "narrate_answer"
 
+def route_after_schema(state: AgentState) -> str:
+    """Skip SQL generation if input guardrail blocked the question."""
+    return "narrate_answer" if state.get("error") else "generate_sql"
+
 def build_graph(checkpointer=None):
     """Build and compile the linear 5-node LangGraph agent."""
     workflow = StateGraph(AgentState)
@@ -58,7 +62,11 @@ def build_graph(checkpointer=None):
     workflow.add_node("human_approval", human_approval)
 
     workflow.add_edge(START, "schema_lookup")
-    workflow.add_edge("schema_lookup", "generate_sql")
+    workflow.add_conditional_edges(
+        "schema_lookup",
+        route_after_schema,
+        {"generate_sql": "generate_sql", "narrate_answer": "narrate_answer"},
+    )
     workflow.add_edge("generate_sql", "safety_check")
     workflow.add_conditional_edges(
         "safety_check",

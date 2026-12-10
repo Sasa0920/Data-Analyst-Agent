@@ -7,6 +7,7 @@ import sqlglot
 from langgraph.types import interrupt
 from sqlglot import exp
 
+from backend.app.agent.guardrails import check_prompt_injection, redact_pii
 from backend.app.agent.schema_context.notes import load_notes
 from backend.app.agent.schema_context.render import render_schema
 from backend.app.agent.schema_context.select import select_tables
@@ -41,6 +42,9 @@ def _append_step(
 def schema_lookup(state: AgentState) -> dict[str, Any]:
     """Select relevant tables via S2 and render enriched schema text."""
     t0 = time.perf_counter()
+    is_safe_input, reason = check_prompt_injection(state["question"])
+    if not is_safe_input:
+        return {"is_safe": False, "error": reason}
     snapshot = load_snapshot()
     notes = load_notes()
     selected = select_tables(state["question"], snapshot, notes=notes)
@@ -237,9 +241,10 @@ def execute_sql(state: AgentState) -> dict[str, Any]:
             metadata={"row_count": row_count},
         ),
     )
+    safe_rows = redact_pii(result.get("columns", []), result.get("rows", []))
     return {
         "columns": result.get("columns", []),
-        "rows": result.get("rows", []),
+        "rows": safe_rows,
         "row_count": row_count,
         "truncated": result.get("truncated", False),
         "error": None,
